@@ -1,0 +1,18 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:title="Trang chủ"
+        android:icon="@drawable/ic_home"/>
+    <item
+        android:id="@+id/nav_stats"
+        android:title="Thống kê"
+        android:icon="@drawable/ic_chart"/>
+    <item
+        android:id="@+id/nav_workout"
+        android:title="Bài tập"
+        android:icon="@drawable/ic_dumbbell"/>
+    <item
+        android:id="@+id/nav_settings"
+        android:title="Cài đặt"
+        android:icon="@drawable/ic_settings"/>
+</menu>

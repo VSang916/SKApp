@@ -1,0 +1,80 @@
+plugins {
+    id("com.google.gms.google-services") version "4.4.4" apply false
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.example.fittrack'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.fittrack"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = "11"
+    }
+}
+
+dependencies {
+    // Android UI
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.activity:activity:1.7.2'
+
+    // Charts
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+
+    // Google Maps — BẢN MỚI 2025
+    implementation 'com.google.android.gms:play-services-maps:18.2.0'
+
+    // Google Location — CHUẨN MỚI
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+
+    // Kotlin runtime
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+
+    // Testing
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    // ROOM DATABASE
+    def room_version = "2.6.1"
+    implementation "androidx.room:room-runtime:$room_version"
+    annotationProcessor "androidx.room:room-compiler:$room_version"
+
+    implementation(libs.material)
+    // Hoặc: implementation("com.google.android.material:material:1.11.0")
+
+    // OkHttp (Gọi API)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Gson (Để chuyển đổi JSON nhanh gọn)
+    implementation("com.google.code.gson:gson:2.10.1")
+
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+}

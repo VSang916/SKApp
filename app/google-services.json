@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "592863714402",
+    "project_id": "suckhoe-f6acc",
+    "storage_bucket": "suckhoe-f6acc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:592863714402:android:dba1506150bccf26c3053b",
+        "android_client_info": {
+          "package_name": "com.example.fittrack"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAftxxkXzFRFWj3Mo3YjNmuktfhKSQ3Urk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

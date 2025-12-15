@@ -1,0 +1,9 @@
+<resources>
+    <color name="primaryColor">#10B981</color>
+    <color name="secondaryColor">#ECFDF5</color>
+    <color name="accentColor">#059669</color>
+    <color name="textPrimary">#111827</color>
+    <color name="textSecondary">#6B7280</color>
+    <color name="bgColor">#F9FAFB</color>
+    <color name="cardBg">#FFFFFF</color>
+</resources>

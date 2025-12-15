@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">FitTrack</string>
+    <string name="hello_user">Xin chào,</string>
+    <string name="home">Trang chủ</string>
+    <string name="stats">Thống kê</string>
+    <string name="workout">Bài tập</string>
+    <string name="profile">Cá nhân</string>
+    <string name="quick_actions">Bài tập nhanh</string>
+</resources>
