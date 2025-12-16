@@ -14,7 +14,7 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0"
-        buildConfigField "String", "GEMINI_API_KEY", "\"AIzaSyCxdmZYD-hq1u3KIXjG399crJCx5r20yAE\""
+        buildConfigField "String", "GEMINI_API_KEY", "\"AIzaSyBGXeWk29oK4dghYZwUH94m8dotIdqjQcU\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
