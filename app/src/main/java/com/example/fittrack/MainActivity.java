@@ -40,7 +40,6 @@ public class MainActivity extends AppCompatActivity {
             chatBot.show(getSupportFragmentManager(), "ChatBotTag");
         });
         // -----------------------------------------
-
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, new HomeFragment())

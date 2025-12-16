@@ -57,33 +57,44 @@ public class TrackingService extends Service implements SensorEventListener {
                 ? sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
                 : null;
 
-        // ✅ reset nếu sang ngày mới
-        String savedDate = pref.getString("saved_date", "");
-        String today = today();
-        if (!today.equals(savedDate)) {
-            totalMeters = 0f;
-            lastLocation = null;
-            stepBase = -1f;
-            totalSteps = 0;
-            pref.edit()
-                    .putFloat("total_distance", 0f)
-                    .putInt("total_steps", 0)
-                    .putString("path_points", "[]")
-                    .putString("last_lat", "")
-                    .putString("last_lng", "")
-                    .putString("saved_date", today)
-                    .apply();
-        } else {
-            totalMeters = pref.getFloat("total_distance", 0f);
-            totalSteps = pref.getInt("total_steps", 0);
-            stepBase = pref.getFloat("step_base", -1f);
-        }
-
         locationClient = LocationServices.getFusedLocationProviderClient(this);
 
         startForeground(1, createNotification());
         startLocationUpdates();
         startStepCounter();
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && intent.getBooleanExtra("start_tracking", false)) {
+            // Lấy baseline từ session trước để tính increment
+            float sessionStartDistance = pref.getFloat("session_start_distance", 0f);
+            int sessionStartSteps = pref.getInt("session_start_steps", 0);
+            
+            // Reset lastLocation và stepBase cho session mới
+            lastLocation = null;
+            stepBase = -1f;
+            
+            // Giữ nguyên tổng quãng đường và bước (cộng dồn)
+            totalMeters = pref.getFloat("total_distance", 0f);
+            totalSteps = pref.getInt("total_steps", 0);
+            
+            // Reset path_points cho session mới (nhưng giữ all_session_paths)
+            pref.edit()
+                    .putString("path_points", "[]")
+                    .putString("last_lat", "")
+                    .putString("last_lng", "")
+                    .apply();
+        } else {
+            // Load existing data nếu đang tracking
+            boolean isTracking = pref.getBoolean("is_tracking", false);
+            if (isTracking) {
+                totalMeters = pref.getFloat("total_distance", 0f);
+                totalSteps = pref.getInt("total_steps", 0);
+                stepBase = pref.getFloat("step_base", -1f);
+            }
+        }
+        return START_STICKY;
     }
 
     private Notification createNotification() {
@@ -134,6 +145,12 @@ public class TrackingService extends Service implements SensorEventListener {
     };
 
     private void handleLocation(Location loc) {
+        // Chỉ tracking khi có flag is_tracking = true
+        boolean isTracking = pref.getBoolean("is_tracking", false);
+        if (!isTracking) {
+            lastLocation = loc; // Cập nhật vị trí nhưng không tính quãng đường
+            return;
+        }
 
         if (loc.getAccuracy() > 30f) return; // ❌ GPS kém
 
@@ -205,11 +222,28 @@ public class TrackingService extends Service implements SensorEventListener {
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
+            // Chỉ đếm bước khi đang tracking
+            boolean isTracking = pref.getBoolean("is_tracking", false);
+            if (!isTracking) {
+                // Reset base khi không tracking
+                stepBase = -1f;
+                return;
+            }
+
             float current = event.values[0];
             if (stepBase < 0f) {
+                // Lần đầu trong session này: lưu giá trị hiện tại làm base
                 stepBase = current;
+                // Lấy tổng bước hiện có (từ các session trước)
+                totalSteps = pref.getInt("total_steps", 0);
             }
-            totalSteps = Math.max(0, Math.round(current - stepBase));
+            
+            // Tính số bước mới trong session này
+            int sessionSteps = Math.max(0, Math.round(current - stepBase));
+            // Cộng dồn vào tổng
+            int existingTotal = pref.getInt("total_steps", 0);
+            totalSteps = existingTotal + sessionSteps;
+            
             saveLocal();
         }
     }

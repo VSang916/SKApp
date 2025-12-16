@@ -4,6 +4,14 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { stream ->
+        localProperties.load(stream)
+    }
+}
+
 android {
     namespace 'com.example.fittrack'
     compileSdk 34
@@ -14,7 +22,9 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0"
-        buildConfigField "String", "GEMINI_API_KEY", "\"AIzaSyBGXeWk29oK4dghYZwUH94m8dotIdqjQcU\""
+
+        def geminiKey = localProperties.getProperty('GEMINI_API_KEY', "")
+        buildConfigField "String", "GEMINI_API_KEY", "\"${geminiKey}\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
