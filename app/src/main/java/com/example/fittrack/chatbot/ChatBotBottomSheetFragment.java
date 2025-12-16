@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.fittrack.BuildConfig;
 import com.example.fittrack.R;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
@@ -28,8 +29,8 @@ import retrofit2.Response;
 
 public class ChatBotBottomSheetFragment extends BottomSheetDialogFragment {
 
-    // API Key của bạn
-    private static final String GEMINI_API_KEY = "AIzaSyCxdmZYD-hq1u3KIXjG399crJCx5r20yAE";
+    // API Key lấy từ BuildConfig (không hard-code)
+    private static final String GEMINI_API_KEY = BuildConfig.GEMINI_API_KEY;
 
     // Sử dụng biến static để lưu lịch sử trong phiên làm việc (Session)
     // Dữ liệu này sẽ mất khi tắt hẳn ứng dụng (Kill App)
@@ -91,6 +92,11 @@ public class ChatBotBottomSheetFragment extends BottomSheetDialogFragment {
     private void sendMessage(String userMessage) {
         // 1. Hiển thị và lưu tin nhắn người dùng
         addUserMessage(userMessage);
+
+        if (GEMINI_API_KEY == null || GEMINI_API_KEY.isEmpty()) {
+            addBotMessage("Chưa cấu hình API key. Vui lòng thêm GEMINI_API_KEY trong build.gradle.");
+            return;
+        }
 
         // 2. Gọi API qua Retrofit
         callGeminiApi(userMessage);

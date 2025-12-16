@@ -66,22 +66,36 @@ public class WorkoutFragment extends Fragment {
             float todayDistanceKm =
                     (record != null) ? record.distanceKm : 0f;
 
+            if (record == null) {
+                // Seed dữ liệu demo cho hôm nay để UI có nội dung
+                record = new DailyDistance(today, 3.5f);
+                distanceDao.insert(record);
+                todayDistanceKm = record.distanceKm;
+            }
+
             goalManager.updateTodayDistance(todayDistanceKm);
 
             float goalKm = goalManager.getTodayGoal();
             JSONArray historyArr = goalManager.getHistory();
+            if (historyArr.length() == 0) {
+                historyArr = createDemoHistory();
+            }
+
+            final float todayDistanceKmFinal = todayDistanceKm;
+            final float goalKmFinal = goalKm;
+            final JSONArray historyArrFinal = historyArr;
 
             new Handler(Looper.getMainLooper()).post(() -> {
                 if (!isAdded()) return;
 
                 addTodayCard(
                         inflater,
-                        todayDistanceKm,
-                        goalKm,
+                        todayDistanceKmFinal,
+                        goalKmFinal,
                         goalManager
                 );
 
-                addHistory(inflater, historyArr);
+                addHistory(inflater, historyArrFinal);
             });
         }).start();
     }
@@ -229,6 +243,28 @@ public class WorkoutFragment extends Fragment {
 
             } catch (Exception ignored) {}
         }
+    }
+
+    // Tạo lịch sử giả lập để xem nhanh khi chưa có dữ liệu thật
+    private JSONArray createDemoHistory() {
+        JSONArray arr = new JSONArray();
+        try {
+            String[] dates = {"2025-01-01", "2025-01-02", "2025-01-03"};
+            float[] goals = {5f, 6f, 4f};
+            float[] distances = {5.2f, 3.1f, 4.0f};
+            String[] status = {"Đạt", "Chưa đạt", "Đạt"};
+
+            for (int i = 0; i < dates.length; i++) {
+                JSONObject o = new JSONObject();
+                o.put("date", dates[i]);
+                o.put("goal", goals[i]);
+                o.put("distance", distances[i]);
+                o.put("status", status[i]);
+                o.put("notified", false);
+                arr.put(o);
+            }
+        } catch (Exception ignored) {}
+        return arr;
     }
 
     // ================= SET GOAL =================

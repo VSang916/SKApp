@@ -9,6 +9,10 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Build;
 import android.os.IBinder;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
@@ -22,19 +26,25 @@ import com.example.fittrack.database.DailyGoalManager;
 import com.google.android.gms.location.*;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
-public class TrackingService extends Service {
+public class TrackingService extends Service implements SensorEventListener {
 
     private static final String CHANNEL_ID = "tracking_channel";
 
     private FusedLocationProviderClient locationClient;
     private Location lastLocation;
     private float totalMeters = 0f;
+    private float stepBase = -1f;
+    private int totalSteps = 0;
 
     private SharedPreferences pref;
     private DailyDistanceDao dao;
+    private SensorManager sensorManager;
+    private Sensor stepCounter;
 
     @Override
     public void onCreate() {
@@ -42,6 +52,10 @@ public class TrackingService extends Service {
 
         pref = getSharedPreferences("home_data", MODE_PRIVATE);
         dao = AppDatabase.getInstance(this).dailyDistanceDao();
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        stepCounter = sensorManager != null
+                ? sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+                : null;
 
         // ✅ reset nếu sang ngày mới
         String savedDate = pref.getString("saved_date", "");
@@ -49,18 +63,27 @@ public class TrackingService extends Service {
         if (!today.equals(savedDate)) {
             totalMeters = 0f;
             lastLocation = null;
+            stepBase = -1f;
+            totalSteps = 0;
             pref.edit()
                     .putFloat("total_distance", 0f)
+                    .putInt("total_steps", 0)
+                    .putString("path_points", "[]")
+                    .putString("last_lat", "")
+                    .putString("last_lng", "")
                     .putString("saved_date", today)
                     .apply();
         } else {
             totalMeters = pref.getFloat("total_distance", 0f);
+            totalSteps = pref.getInt("total_steps", 0);
+            stepBase = pref.getFloat("step_base", -1f);
         }
 
         locationClient = LocationServices.getFusedLocationProviderClient(this);
 
         startForeground(1, createNotification());
         startLocationUpdates();
+        startStepCounter();
     }
 
     private Notification createNotification() {
@@ -130,6 +153,7 @@ public class TrackingService extends Service {
 
         saveLocal();
         saveDatabase();
+        savePathPoint(loc);
         new DailyGoalManager(this)
                 .updateTodayDistance(totalMeters / 1000f);
     }
@@ -137,6 +161,8 @@ public class TrackingService extends Service {
     private void saveLocal() {
         pref.edit()
                 .putFloat("total_distance", totalMeters)
+                .putInt("total_steps", totalSteps)
+                .putFloat("step_base", stepBase)
                 .putString("saved_date", today())
                 .apply();
     }
@@ -163,5 +189,71 @@ public class TrackingService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    // ===== STEP COUNTER =====
+    private void startStepCounter() {
+        if (stepCounter != null) {
+            sensorManager.registerListener(
+                    this,
+                    stepCounter,
+                    SensorManager.SENSOR_DELAY_NORMAL
+            );
+        }
+    }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
+            float current = event.values[0];
+            if (stepBase < 0f) {
+                stepBase = current;
+            }
+            totalSteps = Math.max(0, Math.round(current - stepBase));
+            saveLocal();
+        }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+
+    // ===== PATH SAVE (for map polyline) =====
+    private void savePathPoint(Location loc) {
+        try {
+            String json = pref.getString("path_points", "[]");
+            List<double[]> pts = new ArrayList<>();
+            // simple parse
+            String trimmed = json.replace("[[", "").replace("]]", "");
+            if (!trimmed.trim().isEmpty()) {
+                String[] pairs = trimmed.split("\\],\\[");
+                for (String p : pairs) {
+                    String[] xy = p.split(",");
+                    if (xy.length == 2) {
+                        pts.add(new double[]{
+                                Double.parseDouble(xy[0]),
+                                Double.parseDouble(xy[1])
+                        });
+                    }
+                }
+            }
+            pts.add(new double[]{loc.getLatitude(), loc.getLongitude()});
+            // giới hạn tối đa 500 điểm để tránh phình pref
+            if (pts.size() > 500) {
+                pts = pts.subList(pts.size() - 500, pts.size());
+            }
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < pts.size(); i++) {
+                double[] p = pts.get(i);
+                sb.append("[").append(p[0]).append(",").append(p[1]).append("]");
+                if (i < pts.size() - 1) sb.append(",");
+            }
+            sb.append("]");
+
+            pref.edit()
+                    .putString("path_points", sb.toString())
+                    .putString("last_lat", String.valueOf(loc.getLatitude()))
+                    .putString("last_lng", String.valueOf(loc.getLongitude()))
+                    .apply();
+        } catch (Exception ignored) {}
     }
 }
