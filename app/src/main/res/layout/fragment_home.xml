@@ -246,37 +246,35 @@
 
         <!-- ACTION BUTTONS OVERLAY -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:layout_gravity="bottom"
-            android:padding="16dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:padding="8dp"
             android:layout_marginBottom="80dp">
 
             <Button
                 android:id="@+id/btn_pause"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:text="Tạm dừng"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:background="#673AB7"
+                android:background="@drawable/rounded_button_purple"
                 android:layout_marginEnd="8dp"
                 android:visibility="gone"/>
 
             <Button
                 android:id="@+id/btn_stop"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
                 android:text="Dừng"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:background="#F44336"
+                android:background="@drawable/rounded_button_red"
                 android:layout_marginStart="8dp"
                 android:visibility="gone"/>
         </LinearLayout>

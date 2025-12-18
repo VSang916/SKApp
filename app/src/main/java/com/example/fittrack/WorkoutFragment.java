@@ -503,7 +503,7 @@ public class WorkoutFragment extends Fragment {
         btnEdit.setText("Tạo lại");
         btnEdit.setOnClickListener(v -> {
             editDialog.dismiss();
-            showGoalDialog(new DailyGoalManager(requireContext()));
+            showRecreatePlanDialog(planManager);
         });
 
         btnConfirm.setText("Đóng");
@@ -553,5 +553,81 @@ public class WorkoutFragment extends Fragment {
         });
 
         editDayDialog.show();
+    }
+
+    private void showRecreatePlanDialog(com.example.fittrack.database.WeightLossPlanManager planManager) {
+        if (!isAdded()) return;
+
+        Dialog recreateDialog = new Dialog(requireContext());
+        recreateDialog.setContentView(R.layout.dialog_recreate_plan);
+        recreateDialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+
+        Button btnSameGoal = recreateDialog.findViewById(R.id.btn_recreate_same_goal);
+        Button btnNewGoal = recreateDialog.findViewById(R.id.btn_recreate_new_goal);
+        Button btnCancel = recreateDialog.findViewById(R.id.btn_recreate_cancel);
+
+        btnSameGoal.setOnClickListener(v -> {
+            recreateDialog.dismiss();
+            // Tạo lại với mục tiêu cũ
+            recreatePlanWithSameGoal(planManager);
+        });
+
+        btnNewGoal.setOnClickListener(v -> {
+            recreateDialog.dismiss();
+            // Tạo lại với mục tiêu mới
+            showGoalDialog(new DailyGoalManager(requireContext()));
+        });
+
+        btnCancel.setOnClickListener(v -> recreateDialog.dismiss());
+
+        recreateDialog.show();
+    }
+
+    private void recreatePlanWithSameGoal(com.example.fittrack.database.WeightLossPlanManager planManager) {
+        if (!isAdded()) return;
+
+        float currentWeight = planManager.getCurrentWeight();
+        float height = planManager.getHeight();
+        float targetWeight = planManager.getTargetWeight();
+        int days = planManager.getTargetDays();
+
+        if (currentWeight <= 0 || height <= 0 || targetWeight <= 0 || days <= 0) {
+            android.widget.Toast.makeText(requireContext(), 
+                    "Thông tin mục tiêu không hợp lệ", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Hiển thị loading
+        android.app.ProgressDialog progress = new android.app.ProgressDialog(requireContext());
+        progress.setMessage("Đang tạo lại lộ trình...");
+        progress.setCancelable(false);
+        progress.show();
+
+        com.example.fittrack.service.WeightLossPlanService service = 
+                new com.example.fittrack.service.WeightLossPlanService(requireContext());
+
+        service.generatePlan(currentWeight, height, targetWeight, days, 
+                new com.example.fittrack.service.WeightLossPlanService.PlanCallback() {
+            @Override
+            public void onSuccess(org.json.JSONArray plan) {
+                progress.dismiss();
+                if (isAdded()) {
+                    planManager.savePlan(plan);
+                    android.widget.Toast.makeText(requireContext(), 
+                            "Đã tạo lại lộ trình thành công", android.widget.Toast.LENGTH_SHORT).show();
+                    requireActivity().recreate();
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                progress.dismiss();
+                if (isAdded()) {
+                    android.widget.Toast.makeText(requireContext(), 
+                            "Lỗi: " + error, android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:text="Tạo lại lộ trình"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:text="Bạn muốn tạo lại lộ trình như thế nào?"
+        android:textSize="16sp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"/>
+
+    <Button
+        android:id="@+id/btn_recreate_same_goal"
+        android:text="Tạo lại theo mục tiêu hiện tại"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="#673AB7"
+        android:textColor="#FFFFFF"
+        android:padding="16dp"/>
+
+    <Button
+        android:id="@+id/btn_recreate_new_goal"
+        android:text="Tạo lại với mục tiêu mới"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="#FF9800"
+        android:textColor="#FFFFFF"
+        android:padding="16dp"/>
+
+    <Button
+        android:id="@+id/btn_recreate_cancel"
+        android:text="Hủy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#9E9E9E"
+        android:textColor="#FFFFFF"
+        android:padding="16dp"/>
+
+</LinearLayout>
+

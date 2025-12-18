@@ -19,6 +19,49 @@
             android:layout_gravity="center"
             android:layout_marginBottom="20dp"/>
 
+        <!-- THỐNG KÊ TỔNG QUAN -->
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#F5F5F5"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:id="@+id/tv_total_7days"
+                android:text="Tổng quãng đường 7 ngày: 0.00 km"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/tv_total_all_time"
+                android:text="Tổng quãng đường từ khi sử dụng: 0.00 km"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/tv_avg_daily"
+                android:text="Trung bình mỗi ngày (7 ngày): 0.00 km"
+                android:textSize="14sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:id="@+id/tv_max_daily"
+                android:text="Ngày đi nhiều nhất (7 ngày): 0.00 km"
+                android:textSize="14sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+        </LinearLayout>
+
         <com.github.mikephil.charting.charts.BarChart
             android:id="@+id/weeklyBarChart"
             android:layout_width="match_parent"

@@ -21,4 +21,7 @@ public interface DailyDistanceDao {
 
     @Query("SELECT * FROM daily_distance ORDER BY id DESC LIMIT 7")
     List<DailyDistance> getLast7Days();
+
+    @Query("SELECT SUM(distanceKm) FROM daily_distance")
+    Float getTotalDistance();
 }
