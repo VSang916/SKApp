@@ -169,10 +169,8 @@ public class TrackingService extends Service implements SensorEventListener {
         lastLocation = loc;
 
         saveLocal();
-        saveDatabase();
+        // Không lưu DB trong handleLocation nữa, chỉ lưu khi dừng tracking
         savePathPoint(loc);
-        new DailyGoalManager(this)
-                .updateTodayDistance(totalMeters / 1000f);
     }
 
     private void saveLocal() {
@@ -184,18 +182,9 @@ public class TrackingService extends Service implements SensorEventListener {
                 .apply();
     }
 
-    private void saveDatabase() {
-        new Thread(() -> {
-            String t = today();
-            float km = totalMeters / 1000f;
-            DailyDistance r = dao.getByDate(t);
-            if (r == null) dao.insert(new DailyDistance(t, km));
-            else {
-                r.distanceKm = km;
-                dao.update(r);
-            }
-        }).start();
-    }
+    // Phương thức này không còn được sử dụng trong handleLocation
+    // Việc lưu DB sẽ được thực hiện trong HomeFragment.stopTracking()
+    // để đảm bảo chỉ lưu khi dừng và cộng dồn theo ngày
 
     private String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
@@ -234,15 +223,11 @@ public class TrackingService extends Service implements SensorEventListener {
             if (stepBase < 0f) {
                 // Lần đầu trong session này: lưu giá trị hiện tại làm base
                 stepBase = current;
-                // Lấy tổng bước hiện có (từ các session trước)
-                totalSteps = pref.getInt("total_steps", 0);
+                totalSteps = 0; // Reset về 0 cho session mới
             }
             
-            // Tính số bước mới trong session này
-            int sessionSteps = Math.max(0, Math.round(current - stepBase));
-            // Cộng dồn vào tổng
-            int existingTotal = pref.getInt("total_steps", 0);
-            totalSteps = existingTotal + sessionSteps;
+            // Tính số bước trong session này (từ base đến hiện tại)
+            totalSteps = Math.max(0, Math.round(current - stepBase));
             
             saveLocal();
         }

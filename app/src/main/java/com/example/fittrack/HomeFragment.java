@@ -135,15 +135,13 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         isTracking = true;
         isPaused = false;
         
-        // Lấy dữ liệu hiện tại để cộng dồn
-        float currentDistance = pref.getFloat("total_distance", 0f);
-        int currentSteps = pref.getInt("total_steps", 0);
-        
-        // Lưu baseline để tính increment
+        // Reset về 0 cho session mới
         pref.edit()
-                .putFloat("session_start_distance", currentDistance)
-                .putInt("session_start_steps", currentSteps)
-                .putString("session_start_path", pref.getString("path_points", "[]"))
+                .putFloat("total_distance", 0f) // Reset quãng đường về 0
+                .putInt("total_steps", 0)      // Reset bước chân về 0
+                .putString("path_points", "[]") // Reset đường đi
+                .putString("last_lat", "")
+                .putString("last_lng", "")
                 .putBoolean("is_tracking", true)
                 .putLong("start_time", System.currentTimeMillis())
                 .apply();
@@ -176,6 +174,10 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         isTracking = false;
         isPaused = false;
         
+        // Lấy quãng đường của session hiện tại (đơn vị: mét)
+        float sessionDistanceMeters = pref.getFloat("total_distance", 0f);
+        float sessionDistanceKm = sessionDistanceMeters / 1000f; // Chuyển sang km
+        
         // Lưu đường hiện tại vào danh sách tất cả các session
         String currentPathJson = pref.getString("path_points", "[]");
         String allPathsJson = pref.getString("all_session_paths", "[]");
@@ -190,18 +192,22 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
             pref.edit().putString("all_session_paths", allPathsJson).apply();
         }
         
-        // Reset path hiện tại nhưng giữ tổng quãng đường và bước
+        // Reset tất cả dữ liệu session về 0
         pref.edit()
                 .putBoolean("is_tracking", false)
                 .putLong("start_time", 0)
+                .putFloat("total_distance", 0f) // Reset về 0
+                .putInt("total_steps", 0)       // Reset về 0
                 .putString("path_points", "[]")
+                .putString("last_lat", "")
+                .putString("last_lng", "")
                 .apply();
 
         startTime = 0;
         pausedTime = 0;
 
-        // Save workout to database
-        saveWorkout();
+        // Lưu quãng đường vào DB theo ngày (cộng dồn)
+        saveWorkoutToDatabase(sessionDistanceKm);
 
         updateUI();
         stopTimer();
@@ -323,19 +329,39 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
             startTimer();
         } else {
             updateUI();
-            // Load tổng dữ liệu đã tích lũy
-            float meters = pref.getFloat("total_distance", 0f);
-            float km = meters / 1000f;
-            updateDistance(km);
-
-            int steps = pref.getInt("total_steps", 0);
-            tvSteps.setText(String.valueOf(steps));
+            // Khi không tracking, hiển thị 0
+            updateDistance(0f);
+            tvSteps.setText("0");
+            tvCalories.setText("0 kcal");
+            tvPace.setText("--:--");
+            tvDuration.setText("0:00:00");
         }
     }
 
-    private void saveWorkout() {
-        // Save to database via TrackingService
-        // This will be handled by the service when it stops
+    private void saveWorkoutToDatabase(float distanceKm) {
+        // Lưu quãng đường vào DB theo ngày (cộng dồn)
+        new Thread(() -> {
+            try {
+                String today = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        .format(new java.util.Date());
+                
+                com.example.fittrack.database.AppDatabase db = 
+                        com.example.fittrack.database.AppDatabase.getInstance(requireContext());
+                com.example.fittrack.database.DailyDistanceDao dao = db.dailyDistanceDao();
+                
+                com.example.fittrack.database.DailyDistance record = dao.getByDate(today);
+                if (record == null) {
+                    // Nếu chưa có record cho ngày hôm nay, tạo mới
+                    dao.insert(new com.example.fittrack.database.DailyDistance(today, distanceKm));
+                } else {
+                    // Nếu đã có, cộng dồn vào
+                    record.distanceKm += distanceKm;
+                    dao.update(record);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
 
     @Override
