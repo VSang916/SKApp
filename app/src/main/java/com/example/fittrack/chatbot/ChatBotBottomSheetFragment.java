@@ -29,11 +29,8 @@ import retrofit2.Response;
 
 public class ChatBotBottomSheetFragment extends BottomSheetDialogFragment {
 
-    // API Key lấy từ BuildConfig (không hard-code)
     private static final String GEMINI_API_KEY = BuildConfig.GEMINI_API_KEY;
 
-    // Sử dụng biến static để lưu lịch sử trong phiên làm việc (Session)
-    // Dữ liệu này sẽ mất khi tắt hẳn ứng dụng (Kill App)
     private static final List<ChatAdapter.ChatMessage> sessionMessages = new ArrayList<>();
 
     private EditText etInput;
@@ -104,8 +101,8 @@ public class ChatBotBottomSheetFragment extends BottomSheetDialogFragment {
 
     private void addUserMessage(String message) {
         ChatAdapter.ChatMessage chatMessage = new ChatAdapter.ChatMessage(message, true);
-        chatAdapter.addMessage(chatMessage);    // Hiện lên màn hình
-        sessionMessages.add(chatMessage);       // Lưu vào bộ nhớ tạm
+        chatAdapter.addMessage(chatMessage);    
+        sessionMessages.add(chatMessage);       
         scrollToBottom();
     }
 

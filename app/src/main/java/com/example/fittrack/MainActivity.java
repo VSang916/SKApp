@@ -31,11 +31,10 @@ public class MainActivity extends AppCompatActivity {
 
         bottomNav = findViewById(R.id.bottom_nav);
 
-        // --- PHẦN TÍCH HỢP CHATBOT (Mới thêm) ---
+        // --- PHẦN TÍCH HỢP CHATBOT---
         FloatingActionButton fabChat = findViewById(R.id.fabChatBot);
         fabChat.setOnClickListener(v -> {
             // Mở khung chat khi ấn nút
-            // Lưu ý: Đảm bảo bạn đã import đúng ChatBotBottomSheetFragment từ package cũ hoặc đã copy nó sang đây
             ChatBotBottomSheetFragment chatBot = new ChatBotBottomSheetFragment();
             chatBot.show(getSupportFragmentManager(), "ChatBotTag");
         });

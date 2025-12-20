@@ -422,7 +422,7 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
             String currentPathJson = pref.getString("path_points", "[]");
             List<LatLng> currentPath = parsePoints(currentPathJson);
             
-            // Vẽ tất cả các đường đã chạy (màu xám nhạt)
+            // Vẽ tất cả các đường đã chạy 
             for (List<LatLng> path : allPaths) {
                 if (path.size() > 1) {
                     googleMap.addPolyline(new PolylineOptions()
@@ -432,7 +432,7 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
                 }
             }
             
-            // Vẽ đường hiện tại đang tracking (màu tím đậm)
+            // Vẽ đường hiện tại đang tracking 
             if (currentPath.size() > 1) {
                 PolylineOptions opt = new PolylineOptions()
                         .addAll(currentPath)

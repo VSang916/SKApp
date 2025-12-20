@@ -35,13 +35,12 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ChatViewHolder
     public void onBindViewHolder(@NonNull ChatViewHolder holder, int position) {
         ChatMessage message = messages.get(position);
 
-        // Tạo background bằng code để khỏi cần tạo file xml drawable
         GradientDrawable userBg = new GradientDrawable();
-        userBg.setColor(Color.parseColor("#2196F3")); // Màu xanh
+        userBg.setColor(Color.parseColor("#2196F3")); 
         userBg.setCornerRadius(16f);
 
         GradientDrawable botBg = new GradientDrawable();
-        botBg.setColor(Color.parseColor("#E0E0E0")); // Màu xám
+        botBg.setColor(Color.parseColor("#E0E0E0")); 
         botBg.setCornerRadius(16f);
 
         if (message.isUser) {
